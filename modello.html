@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uso di Claude, Codex e Gemini</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--card:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--ring:rgba(11,11,11,.1);--s:#257de0;--empty:#efefef;
+--q1:#cce3fd;--q2:#84b9f3;--q3:#338ced;--q4:#1b64be;--q5:#0e3d7e;--t1:#191919;--t2:#191919;--t3:#0b0b0b;--t4:#fff;--t5:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--ring:rgba(255,255,255,.1);--s:#338ced;--empty:#262626;
+--q1:#0e3d7e;--q2:#1b64be;--q3:#338ced;--q4:#84b9f3;--q5:#cce3fd;--t1:#fff;--t2:#fff;--t3:#0b0b0b;--t4:#0b0b0b;--t5:#0b0b0b}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1120px;margin:auto;padding:32px 24px 48px;display:grid;gap:16px}
+header{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}h1{font-size:24px;margin:0;font-weight:650}h2{font-size:15px;margin:0;font-weight:600}
+p{margin:0}.sub{color:var(--ink2);text-wrap:pretty}.sub.s{font-size:13px;margin:2px 0 16px}
+.filtri{display:flex;gap:10px;flex-wrap:wrap}fieldset{border:0;padding:3px;margin:0;display:flex;background:var(--empty);border-radius:10px}fieldset label{padding:7px 12px;border-radius:7px;cursor:pointer;color:var(--ink2)}fieldset input{position:absolute;opacity:0}
+fieldset label:has(:checked){background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--ring)}fieldset label:has(:focus-visible){outline:2px solid var(--s)}
+.card{background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--ring);padding:20px;min-width:0}
+.kpi{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr 1fr;gap:16px}.kpi .v{font-size:32px;font-weight:600;line-height:1.2;margin:4px 0}.kpi .hero .v{font-size:44px;line-height:1.1}
+.two{display:grid;align-items:start;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}.half{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.months{display:grid;gap:20px}.month h3{font-size:13px;margin:0 0 8px;font-weight:600}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal .wd{font-size:12px;color:var(--ink2);text-align:center}
+.day{height:42px;border-radius:6px;display:grid;place-items:center;font-size:13px;font-variant-numeric:tabular-nums}.day.z{background:var(--empty);color:var(--ink2)}.day.off{color:var(--ink2);opacity:.6}
+[data-tip]:hover,[data-tip]:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.scale{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--ink2)}.scale i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.plot{position:relative;height:270px;margin:18px 0 26px 46px}.gl{position:absolute;left:0;right:0;border-top:1px solid var(--grid)}.gl.base{border-color:var(--axis)}.gl span{position:absolute;right:100%;margin-right:8px;top:-9px;font-size:12px;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cols{position:absolute;inset:0;display:flex}.col{flex:1;min-width:0;position:relative;outline-offset:-1px!important;border-radius:4px}.col b{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(24px,calc(100% - 2px));background:var(--s);border-radius:4px 4px 0 0}
+.col .x{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font-size:12px;color:var(--ink2)}.col .pk{position:absolute;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap}
+.row{padding:7px 0;border-radius:4px}.row .l{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}.row .l span:first-child{overflow-wrap:anywhere}.row .l span:last-child{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}.row .b{height:10px;border-radius:0 4px 4px 0;background:var(--s);min-width:2px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th{font-weight:500;color:var(--ink2);font-size:13px}th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}th:first-child,td:first-child{text-align:left;padding-left:0}td.w{white-space:normal;min-width:200px}.left{text-align:left!important}tfoot td{font-weight:600;border:0}
+#tip{position:fixed;pointer-events:none;background:var(--card);box-shadow:0 0 0 1px var(--ring),0 6px 20px rgba(0,0,0,.18);border-radius:8px;padding:8px 11px;font-size:13px;z-index:9;white-space:pre-line;max-width:280px}#tip strong{display:block;font-size:15px}#tip span{color:var(--ink2)}
+@media(max-width:820px){.kpi{grid-template-columns:1fr 1fr}.hero{grid-column:1/-1}.two,.half{grid-template-columns:minmax(0,1fr)}.card{padding:16px}main{padding:20px 14px}}
+@media(max-width:460px){.kpi{grid-template-columns:1fr}}
+</style></head><body><main>
+<header><div><h1>Uso di Claude, Codex e Gemini</h1><p class="sub" id="per"></p></div>
+<div class="filtri"><fieldset aria-label="AI"><label><input type="radio" name="a" value="tutti" checked>Tutte</label><label><input type="radio" name="a" value="claude">Claude</label><label><input type="radio" name="a" value="codex">Codex</label><label><input type="radio" name="a" value="gemini">Gemini</label></fieldset><fieldset aria-label="Token da contare"><label><input type="radio" name="k" value="completi" checked>Tutti i token</label><label><input type="radio" name="k" value="nuovi">Senza riletture dalla cache</label></fieldset></div></header>
+<section class="kpi" id="kpi"></section>
+<section class="two"><div class="card"><h2>Calendario delle attività</h2><p class="sub s">Più il colore è intenso, più token nel giorno</p><div class="months" id="cal"></div><div class="scale" id="scale"></div></div>
+<div class="card"><h2>Token al giorno</h2><p class="sub s" id="barsub"></p><div class="plot" id="bars"></div></div></section>
+<section class="two half"><div class="card"><h2>Per modello</h2><p class="sub s">Token e quota sul totale</p><div id="mod"></div></div><div class="card"><h2>Per progetto</h2><p class="sub s">Il progetto è la cartella in cui è stata aperta la chat</p><div id="prog"></div></div></section>
+<section class="card"><h2>Chat più pesanti</h2><p class="sub s">Le prime 10 per token, subagenti compresi</p><div class="scroll"><table id="chat"></table></div></section>
+<section class="card"><h2>Dettaglio per giorno</h2><p class="sub s">Tutte le voci, indipendenti dal filtro in alto</p><div class="scroll"><table id="gg"></table></div></section>
+<p class="sub">I messaggi sono quelli scritti da te: esclusi risultati degli strumenti, notifiche, comandi locali e prove automatiche. Ogni risposta è contata una volta sola, anche se nei log occupa più righe. I giorni seguono l'ora di questo PC. Sono inclusi solo i log presenti qui: non l'altro PC, né le chat fatte sui siti o sul telefono. Il valore dei token è una stima con i prezzi API ufficiali del 25 dicembre 2026: con un abbonamento paghi solo il canone. Gemini compare solo se lascia sul PC consumi leggibili.</p>
+</main><div id="tip" hidden></div>
+<script>
+const D=/*DATI*/null;
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const full=n=>n.toLocaleString('it-IT',{useGrouping:'always'}),dec=(n,d)=>n.toLocaleString('it-IT',{maximumFractionDigits:d});
+const br=n=>n>=1e9?dec(n/1e9,2)+' Mrd':n>=1e6?dec(n/1e6,1)+' Mln':n>=1e4?dec(n/1e3,0)+' mila':full(n);
+const usd=n=>n.toLocaleString('it-IT',{minimumFractionDigits:n<100?2:0,maximumFractionDigits:n<100?2:0,useGrouping:'always'})+' $';
+const perc=(a,b)=>{const p=b?a/b*100:0;return p>0&&p<.1?'<0,1%':dec(p,1)+'%'};
+const dt=s=>new Date(s+'T12:00'),iso=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-'),add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const fd=(s,o)=>dt(s).toLocaleDateString('it-IT',o),lungo=s=>fd(s,{weekday:'long',day:'numeric',month:'long'});
+const NM=m=>{const c=m.match(/^claude-([a-z]+)-(\d+)-(\d{1,2})(?!\d)/);const o=m.match(/^gpt-([\d.]+)-?(.*)$/);if(o)return('GPT-'+o[1]+' '+o[2].replace(/^./,x=>x.toUpperCase())).trim();return c?c[1][0].toUpperCase()+c[1].slice(1)+' '+c[2]+'.'+c[3]:/nemotron/.test(m)?'Nemotron 3 Ultra (via FreeLLMAPI)':m};
+let K='completi';const val=u=>u.i+u.o+u.w+(K!='nuovi'?u.r:0);
+const U0=D.uso,M0=D.msg;let A='tutti',att,primo,giorni,max,ser,MG,MS,nMsg,nRis;
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0),grp=(a,k,f)=>{const m=new Map();for(const x of a)m.set(k(x),(m.get(k(x))||0)+f(x));return m};
+function calcola(){const f=x=>A=='tutti'||x.a==A;D.uso=U0.filter(f);D.msg=M0.filter(f);
+ att=new Set([...D.uso,...D.msg].map(x=>x.d));primo=[...att].sort()[0]||D.oggi;giorni=[];for(let g=primo;g<=D.oggi;g=add(g,1))giorni.push(g);
+ max=0;let c=0;for(const g of giorni){c=att.has(g)?c+1:0;max=Math.max(max,c)}
+ ser=0;let g0=att.has(D.oggi)?D.oggi:add(D.oggi,-1);while(att.has(g0)){ser++;g0=add(g0,-1)}
+ MG=grp(D.msg,x=>x.d,x=>x.n);MS=grp(D.msg,x=>x.s,x=>x.n);nMsg=sum(D.msg,x=>x.n);nRis=sum(D.uso,x=>x.n)}
+const tip=(e,v,t)=>{e.dataset.tip=v+'|'+t;e.tabIndex=0;e.setAttribute('aria-label',t.replace(/\n/g,', ')+': '+v);if(!e.getAttribute('role'))e.setAttribute('role','img')};
+const T=$('tip');function show(e,x,y){const s=e.dataset.tip,i=s.indexOf('|');T.replaceChildren(el('strong','',s.slice(0,i)),el('span','',s.slice(i+1)));T.hidden=false;T.style.left=Math.max(8,Math.min(x+14,innerWidth-T.offsetWidth-8))+'px';T.style.top=Math.max(8,y-T.offsetHeight-12)+'px'}
+document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-tip]');t?show(t,e.clientX,e.clientY):T.hidden=true});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]');if(t&&t.matches(':focus-visible')){const r=t.getBoundingClientRect();show(t,r.left,r.top)}else T.hidden=true});
+document.addEventListener('focusout',()=>T.hidden=true);
+function righe(id,m,tot){const b=$(id);b.replaceChildren();const a=[...m].sort((x,y)=>y[1]-x[1]),mx=a[0]?.[1]||1;for(const[n,v]of a){const r=el('div','row'),l=el('div','l');l.append(el('span','',n),el('span','',br(v)));const q=el('div','b');q.style.width=v/mx*100+'%';r.append(l,q);tip(r,full(v)+' token',n+'\n'+perc(v,tot)+' del totale');b.append(r)}}
+function tab(id,h,r,f,left=1){const t=$(id);t.replaceChildren();const riga=(p,a,tg)=>{const tr=el('tr');a.forEach((x,i)=>tr.append(el(tg,(i<left?'left ':'')+(i==0&&id=='chat'?'w':''),x)));p.append(tr)};const H=el('thead'),B=el('tbody');riga(H,h,'th');r.forEach(x=>riga(B,x,'td'));t.append(H,B);if(f){const F=el('tfoot');riga(F,f,'td');t.append(F)}}
+function disegna(){
+ calcola();
+ const tot=sum(D.uso,val),all=sum(D.uso,u=>u.i+u.o+u.w+u.r),cr=sum(D.uso,u=>u.r),GT=grp(D.uso,x=>x.d,val),GC=grp(D.uso,x=>x.d,x=>x.c),GS=grp(D.uso,x=>x.s,x=>x.c),picco=Math.max(1,...GT.values()),gp=[...GT].find(x=>x[1]==picco)?.[0];
+ $('per').textContent=!att.size?'Nessuna chat salvata su questo PC per questa AI':`Dal ${fd(primo,{day:'numeric',month:'long'})} al ${fd(D.oggi,{day:'numeric',month:'long',year:'numeric'})} · aggiornato alle ${new Date(D.generato).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`;
+ $('kpi').replaceChildren(...[['Token totali',br(tot),K!='nuovi'?`Il ${perc(cr,all)} è contesto già inviato e riletto dalla cache`:'Input, scritture in cache e output'],['Valore dei token',usd(sum(D.uso,u=>u.c)),'Stima a prezzo API, non quanto hai pagato'],['Giorni attivi',att.size,`su ${giorni.length} dal primo log`],['Serie in corso',ser+(ser==1?' giorno':' giorni'),!max?'Nessuna attività':max==ser?'È la più lunga finora':`Record: ${max} giorni`],['I tuoi messaggi',full(nMsg),`${full(nRis)} risposte, passaggi intermedi compresi`]].map((k,i)=>{const d=el('div','card'+(i?'':' hero'));d.append(el('p','',k[0]),el('p','v',k[1]),el('p','sub',k[2]));return d}));
+ const nice=[1,2,2.5,5,10].map(x=>x*10**Math.floor(Math.log10(picco/4))).find(x=>x*4>=picco)||picco/4,top=nice*4;
+ const liv=v=>Math.min(5,Math.floor(v/picco*5)+1);
+ const C=$('cal');C.replaceChildren();for(let m=new Date(dt(primo).getFullYear(),dt(primo).getMonth(),1,12);iso(m)<=D.oggi;m.setMonth(m.getMonth()+1)){const w=el('div','month'),q=el('div','cal');w.append(el('h3','',m.toLocaleDateString('it-IT',{month:'long',year:'numeric'}).replace(/^./,x=>x.toUpperCase())),q);['L','M','M','G','V','S','D'].forEach(x=>q.append(el('div','wd',x)));for(let i=(m.getDay()+6)%7;i--;)q.append(el('div'));for(let d=new Date(m);d.getMonth()==m.getMonth();d.setDate(d.getDate()+1)){const g=iso(d),e=el('div','day',d.getDate());if(g<primo||g>D.oggi)e.classList.add('off');else{const v=GT.get(g)||0;if(v){e.style.background=`var(--q${liv(v)})`;e.style.color=`var(--t${liv(v)})`}else e.classList.add('z');tip(e,full(v)+' token',lungo(g)+'\n'+(MG.get(g)||0)+' messaggi tuoi\n'+usd(GC.get(g)||0)+' a prezzo API')}q.append(e)}C.prepend(w)}
+ $('scale').replaceChildren(...[0,1,2,3,4,5].map(i=>{const s=el('span'),b=el('i');b.style.background=i?`var(--q${i})`:'var(--empty)';s.append(b,i?(i==5?'oltre '+br(picco*.8):'fino a '+br(picco*i/5)):'nessuna attività');return s}));
+ const P=$('bars');P.replaceChildren();for(let i=0;i<5;i++){const l=el('div','gl'+(i?'':' base'));l.style.bottom=i*25+'%';l.append(el('span','',i?br(nice*i):'0'));P.append(l)}
+ const vis=giorni.slice(-60),passo=Math.ceil(vis.length/16),co=el('div','cols');vis.forEach((g,i)=>{const v=GT.get(g)||0,e=el('div','col'),b=el('b');b.style.height=v/top*100+'%';if(v)e.append(b);if(i%passo==0)e.append(el('span','x',dt(g).getDate()));if(g==gp){const k=el('span','pk',br(v));k.style.bottom=`calc(${v/top*100}% + 4px)`;e.append(k)}tip(e,full(v)+' token',lungo(g)+'\n'+(MG.get(g)||0)+' messaggi tuoi\n'+usd(GC.get(g)||0)+' a prezzo API');co.append(e)});P.append(co);
+ $('barsub').textContent=`${giorni.length>60?'Ultimi 60 giorni. ':''}Media di ${br(tot/(att.size||1))} per giorno attivo`;
+ righe('mod',grp(D.uso,x=>NM(x.m),val),tot);righe('prog',grp(D.uso,x=>D.sessioni[x.s].p,val),tot);
+ tab('chat',['Chat','Progetto','Messaggi tuoi','Valore','Token','Quota'],[...grp(D.uso,x=>x.s,val)].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([s,v])=>[D.sessioni[s].t,D.sessioni[s].p,full(MS.get(s)||0),usd(GS.get(s)||0),br(v),perc(v,tot)]),null,2);
+ const S=f=>['i','o','w','r'].map(k=>sum(D.uso.filter(f),u=>u[k])),R=(n,m,f)=>{const a=S(f);return[n,full(m),full(sum(D.uso.filter(f),u=>u.n)),...a.map(full),full(a.reduce((x,y)=>x+y,0)),usd(sum(D.uso.filter(f),u=>u.c))]};
+ tab('gg',['Giorno','Messaggi tuoi','Risposte','Input','Output','Scritti in cache','Riletti da cache','Totale','Valore'],[...giorni].reverse().filter(g=>att.has(g)).map(g=>R(fd(g,{weekday:'short',day:'numeric',month:'short'}),MG.get(g)||0,u=>u.d==g)),R('Totale',nMsg,()=>true));
+}
+for(const v of location.hash.slice(1).split(',')){const e=document.querySelector(`[value="${CSS.escape(v)}"]`);if(e){e.checked=true;if(e.name=='k')K=v;else A=v}}
+document.querySelectorAll('fieldset input').forEach(r=>r.onchange=()=>{if(r.name=='k')K=r.value;else A=r.value;history.replaceState(null,'','#'+K+','+A);disegna()});disegna();
+setInterval(()=>location.reload(),6e5); // rilegge il file ogni 10 minuti
+</script></body></html>
